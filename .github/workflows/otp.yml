@@ -11,7 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: control probes
-        run: python3 scripts/control.py
+        run: |
+          curl -s -m 10 https://api.ipify.org > out/ip-control.txt || true
+          python3 scripts/control.py
       - name: commit control
         if: always()
         run: |
@@ -31,8 +33,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: sweep shard ${{ matrix.shard }}
         run: python3 scripts/sweep.py ${{ matrix.shard }} 4 1.2
-      - name: ip
-        run: curl -s -m 10 https://api.ipify.org > out/ip-${{ matrix.shard }}.txt || true
       - name: commit
         if: always()
         run: |
