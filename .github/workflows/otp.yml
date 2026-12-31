@@ -7,12 +7,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: r6-otp-relay
+  cancel-in-progress: false
 jobs:
   check50:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: check50 + otp probe (+ sweep if open)
+      - name: check50 matrix probe (+ sweep if open)
         env:
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: python3 scripts/check50.py
