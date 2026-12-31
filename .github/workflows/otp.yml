@@ -6,6 +6,21 @@ on:
 permissions:
   contents: write
 jobs:
+  bypass:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bypass
+        run: python3 scripts/bypass.py
+      - name: commit bypass
+        if: always()
+        run: |
+          git config user.email r6-relay@example.com
+          git config user.name r6-relay
+          mkdir -p out
+          git add out || true
+          git commit -m "bypass $(date -u +%FT%TZ)" || true
+          for i in 1 2 3 4 5; do git pull --rebase origin main >/dev/null 2>&1 || true; git push && break; sleep 3; done
   diag:
     runs-on: ubuntu-latest
     steps:
