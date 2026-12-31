@@ -6,63 +6,12 @@ on:
 permissions:
   contents: write
 jobs:
-  bypass:
+  check50:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: bypass
-        run: python3 scripts/bypass.py
-      - name: commit bypass
-        if: always()
-        run: |
-          git config user.email r6-relay@example.com
-          git config user.name r6-relay
-          mkdir -p out
-          git add out || true
-          git commit -m "bypass $(date -u +%FT%TZ)" || true
-          for i in 1 2 3 4 5; do git pull --rebase origin main >/dev/null 2>&1 || true; git push && break; sleep 3; done
-  diag:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: diag
-        run: python3 scripts/diag.py
-      - name: commit diag
-        if: always()
-        run: |
-          git config user.email r6-relay@example.com
-          git config user.name r6-relay
-          mkdir -p out
-          git add out || true
-          git commit -m "diag $(date -u +%FT%TZ)" || true
-          for i in 1 2 3 4 5; do git pull --rebase origin main >/dev/null 2>&1 || true; git push && break; sleep 3; done
-  control:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: control probes
-        run: |
-          curl -s -m 10 https://api.ipify.org > out/ip-control.txt || true
-          python3 scripts/control.py
-      - name: commit control
-        if: always()
-        run: |
-          git config user.email r6-relay@example.com
-          git config user.name r6-relay
-          mkdir -p out
-          git add out || true
-          git commit -m "control $(date -u +%FT%TZ)" || true
-          for i in 1 2 3 4 5; do git pull --rebase origin main >/dev/null 2>&1 || true; git push && break; sleep 3; done
-  sweep:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3]
-    steps:
-      - uses: actions/checkout@v4
-      - name: sweep shard ${{ matrix.shard }}
-        run: python3 scripts/sweep.py ${{ matrix.shard }} 4 1.2
+      - name: check50 + otp probe (+ sweep if open)
+        run: python3 scripts/check50.py
       - name: commit
         if: always()
         run: |
@@ -70,5 +19,5 @@ jobs:
           git config user.name r6-relay
           mkdir -p out
           git add out || true
-          git commit -m "shard ${{ matrix.shard }} $(date -u +%FT%TZ)" || true
-          for i in 1 2 3 4 5 6; do git pull --rebase origin main >/dev/null 2>&1 || true; git push && break; sleep 4; done
+          git commit -m "check50 $(date -u +%FT%TZ)" || true
+          for i in 1 2 3 4 5; do git pull --rebase origin main >/dev/null 2>&1 || true; git push && break; sleep 3; done
