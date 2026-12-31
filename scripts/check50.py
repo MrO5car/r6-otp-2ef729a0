@@ -5,14 +5,14 @@ import json, time, uuid, urllib.request, urllib.error, os, urllib.parse, subproc
 BASE = "https://api.2bb2.io"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
 
-def call(method, path, body=None, timeout=25):
+def call(method, path, body=None, timeout=25, base=None):
     h = {"X-App-Id": "io.bb2.client", "X-Country-Code": "LB", "X-Device-Id": str(uuid.uuid4()),
          "Client-Platform": "ios", "X-App-Version": "3.2.1", "Accept": "application/json",
          "User-Agent": UA, "Accept-Language": "en-LB,en;q=0.9"}
     data = None
     if body is not None:
         data = json.dumps(body).encode(); h["Content-Type"] = "application/json"
-    req = urllib.request.Request(BASE + path, data=data, headers=h, method=method)
+    req = urllib.request.Request((base or BASE) + path, data=data, headers=h, method=method)
     t0 = time.time()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -48,6 +48,12 @@ def main():
     with open("out/otpprobe-%s.jsonl" % runid, "a") as f:
         f.write(json.dumps({"ip": ip, "status": c, "resp": r[:500], "dt": d, "ts": time.strftime("%FT%TZ", time.gmtime())}) + "\n")
     print("OTP_PROBE", c, r[:160].replace("\n", " "), flush=True)
+    # port-80 / plain-HTTP listener tests (WAF may be attached only to :443)
+    for nm, m, b_ in (("http80_cms", "GET", None), ("http80_otp", "POST", b)):
+        c2, r2, d2 = call(m, "/api/v2/cms/countries" if nm.endswith("cms") else "/api/v2/auth/otp/request", b_, base="http://api.2bb2.io")
+        with open("out/otpprobe-%s.jsonl" % runid, "a") as f:
+            f.write(json.dumps({"ip": ip, "name": nm, "status": c2, "resp": r2[:500], "dt": d2, "ts": time.strftime("%FT%TZ", time.gmtime())}) + "\n")
+        print(nm, c2, r2[:120].replace("\n", " "), flush=True)
     if c == 200:
         print("OTP_OPEN -> running sweep", flush=True)
         subprocess.run([sys.executable, "scripts/sweep.py", "0", "1", "1.1"], timeout=1500)
