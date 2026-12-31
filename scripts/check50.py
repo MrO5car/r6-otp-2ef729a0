@@ -15,10 +15,10 @@ PLAT = os.environ.get("PLATFORM", "ios")
 PROBE_BODY = {"data": {"channel": "PHONE", "value": "+961 70 000123", "purpose": "LOGIN"}}
 
 CANDS = [
+    ("/api/v2/auth;x=1/otp/request", "/api/v2/auth;x=1/otp/verify", "semi_auth"),
+    ("/api/v2/auth;x=1/otp;y=1/request", "/api/v2/auth;x=1/otp;y=1/verify", "semi_both"),
     ("/api/v2/auth/otp;x=1/request", "/api/v2/auth/otp;x=1/verify", "semi_x1"),
     ("/api/v2/auth/otp;a=b/request", "/api/v2/auth/otp;a=b/verify", "semi_ab"),
-    ("/api/v2/auth;x=1/otp/request", "/api/v2/auth;x=1/otp/verify", "semi_auth"),
-    ("/api/v2/auth/otp%3Bx=1/request", "/api/v2/auth/otp%3Bx=1/verify", "pct3b"),
 ]
 
 def call(method, path, body=None, timeout=25, base=None):
@@ -58,9 +58,6 @@ def main():
     w({"name": "control_cms", "status": c, "resp": r[:300], "dt": d})
     c0, r0, d0 = call("POST", "/api/v2/auth/otp/request", PROBE_BODY)
     w({"name": "control_oldpath", "status": c0, "resp": r0[:300], "dt": d0})
-    cg, rg, dg = call("GET", "/api/v2/auth/otp;x=1/request")
-    w({"name": "calib_get_matrix", "status": cg, "resp": rg[:300], "dt": dg})
-    time.sleep(1.0)
 
     chosen = None
     first = None
