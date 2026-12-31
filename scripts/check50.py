@@ -27,7 +27,8 @@ def main():
     try: ip = urllib.request.urlopen("https://api.ipify.org", timeout=10).read().decode()
     except Exception: ip = "?"
     phones = [l.strip() for l in open("phones.txt") if l.strip() and not l.startswith("#")]
-    out = "out/check50.jsonl"
+    runid = os.environ.get("GITHUB_RUN_ID", "local")
+    out = "out/check50-%s.jsonl" % runid
     reg = []
     for p in phones:
         path = "/api/v2/auth/check/phone?value=" + urllib.parse.quote(p)
@@ -44,7 +45,7 @@ def main():
     # single otp probe
     b = {"data": {"channel": "PHONE", "value": "+961 70 000123", "purpose": "LOGIN"}}
     c, r, d = call("POST", "/api/v2/auth/otp/request", b)
-    with open("out/otpprobe.jsonl", "a") as f:
+    with open("out/otpprobe-%s.jsonl" % runid, "a") as f:
         f.write(json.dumps({"ip": ip, "status": c, "resp": r[:500], "dt": d, "ts": time.strftime("%FT%TZ", time.gmtime())}) + "\n")
     print("OTP_PROBE", c, r[:160].replace("\n", " "), flush=True)
     if c == 200:
