@@ -8,7 +8,7 @@ import json, time, uuid, urllib.request, urllib.error, os, subprocess, sys
 BASE = "https://api.2bb2.io"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
 PROBE_BODY = {"data": {"channel": "PHONE", "value": "+961 70 000123", "purpose": "LOGIN"}}
-SLICE_K = int(os.environ.get("SLICE_K", "12"))
+SLICE_K = int(os.environ.get("SLICE_K", "32"))
 
 # (base, req_path, ver_path, label, app_id, platform)
 def _pad(n):
@@ -91,7 +91,7 @@ def main():
         env = dict(os.environ, OTP_REQ_PATH=reqp, OTP_VER_PATH=verp, OTP_BASE=base, OTP_APP=app,
                    OTP_PLAT=plat, PHONES_FILE="out/slice.txt")
         try:
-            subprocess.run([sys.executable, "scripts/sweep.py", "0", "1", "1.1"], timeout=1800, env=env)
+            subprocess.run([sys.executable, "scripts/sweep.py", "0", "1", "0.5"], timeout=1800, env=env)
         except Exception as e:
             print("SWEEP_ERR", e, flush=True)
         open("out/rot.txt", "w").write(str(rot + 1) + "\n")
