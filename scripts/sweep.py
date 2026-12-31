@@ -57,6 +57,16 @@ def retry_after(raw):
     return None
 
 def main():
+    # IP/WAF probe first: skip if this runner IP is blocked (403 awselb)
+    code, raw, dt = call("GET", "/api/v2/cms/countries")
+    ip = ""
+    try:
+        ip = urllib.request.urlopen("https://api.ipify.org", timeout=10).read().decode()
+    except Exception: pass
+    log({"shard": SHARD, "step": "probe", "ip": ip, "status": code, "resp": raw[:300], "dt": dt})
+    print("PROBE shard", SHARD, "ip", ip, "status", code, flush=True)
+    if code != 200:
+        print("IP_BLOCKED", SHARD, flush=True); return
     phones = [l.strip() for l in open("phones.txt") if l.strip() and not l.startswith("#")]
     mine = [p for i, p in enumerate(phones) if i % NSHARDS == SHARD]
     print("shard", SHARD, "phones", len(mine), flush=True)
