@@ -1,0 +1,3 @@
+{"ip": "172.184.204.96", "status": 403, "resp": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n</body>\r\n</html>\r\n", "dt": 0.59, "ts": "2026-12-31T20:14:27Z"}
+{"ip": "172.184.204.96", "name": "http80_cms", "status": 404, "resp": "not-found", "dt": 0.3, "ts": "2026-12-31T20:14:27Z"}
+{"ip": "172.184.204.96", "name": "http80_otp", "status": 403, "resp": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n</body>\r\n</html>\r\n", "dt": 0.3, "ts": "2026-12-31T20:14:28Z"}
