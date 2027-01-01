@@ -8,7 +8,7 @@ import json, time, uuid, urllib.request, urllib.error, os, subprocess, sys
 BASE = "https://api.2bb2.io"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
 PROBE_BODY = {"data": {"channel": "PHONE", "value": "+961 70 000123", "purpose": "LOGIN"}}
-SLICE_K = int(os.environ.get("SLICE_K", "32"))
+SLICE_K = int(os.environ.get("SLICE_K", "34"))
 
 # (base, req_path, ver_path, label, app_id, platform)
 def _pad(n):

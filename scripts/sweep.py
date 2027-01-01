@@ -35,10 +35,11 @@ def call(method, path, body=None, timeout=25):
     return code, raw, round(time.time() - t0, 2)
 
 def variants(p):
-    d = p[4:] if p.startswith("+961") else p
-    v = ["+961 " + d[:2] + " " + d[2:], "+961 " + d[:3] + " " + d[3:],
-         "+961 " + d[0] + " " + d[1:3] + " " + d[3:5] + " " + d[5:],
-         "+961 " + d[:1] + " " + d[1:]]
+    cc = "+966" if p.startswith("+966") else "+961"
+    d = p[4:] if p.startswith(("+961", "+966")) else p
+    v = [cc + " " + d[:2] + " " + d[2:], cc + " " + d[:3] + " " + d[3:],
+         cc + " " + d[0] + " " + d[1:3] + " " + d[3:5] + " " + d[5:],
+         cc + " " + d[:1] + " " + d[1:]]
     out = []
     for x in v:
         if x not in out: out.append(x)
