@@ -92,6 +92,15 @@ def main():
         ("info_dragon_articles_sid", "GET", "/api/v2/cms/articles", None, "io.bb2.dragon", "web", {"X-Session-Id": "junk"}),
         ("info_dragon_rates_bearer", "GET", "/api/v2/cms/token-rates", None, "io.bb2.dragon", "web", {"Authorization": "Bearer junk"}),
         ("info_dragon_countries_bearer", "GET", "/api/v2/cms/countries", None, "io.bb2.dragon", "web", {"Authorization": "Bearer junk"}),
+        ("info_otp_verify", "POST", "/api/v2/auth/otp/verify", {"data": {"verification_id": "00000000-0000-0000-0000-000000000000", "code": "000000"}}, "io.bb2.client", "ios", None),
+        ("info_register", "POST", "/api/v2/auth/register", {"data": {"channel": "PHONE", "value": "+961 70 000123", "verification_id": "00000000-0000-0000-0000-000000000000"}}, "io.bb2.client", "ios", None),
+        ("info_refresh_snake", "POST", "/api/v2/auth/refresh", {"data": {"refresh_token": "x"}}, "io.bb2.client", "ios", None),
+        ("info_dragon_ann_basic", "GET", "/api/v2/cms/announcements", None, "io.bb2.dragon", "web", {"Authorization": "Basic x"}),
+        ("info_dragon_ann_raw", "GET", "/api/v2/cms/announcements", None, "io.bb2.dragon", "web", {"Authorization": "x"}),
+        ("info_dragon_ann_bearer_empty", "GET", "/api/v2/cms/announcements", None, "io.bb2.dragon", "web", {"Authorization": "Bearer "}),
+        ("info_dragon_ann_bearer_lc", "GET", "/api/v2/cms/announcements", None, "io.bb2.dragon", "web", {"Authorization": "bearer junk"}),
+        ("info_dragon_hubs_noauth", "GET", "/api/v2/cms/hubs", None, "io.bb2.dragon", "web", None),
+        ("info_dragon_recv_bearer", "GET", "/api/v2/auth/device-pair/abc123/recv", None, "io.bb2.dragon", "web", {"Authorization": "Bearer junk"}),
     ]:
         c, r, d = call(m, p, body, app=app, plat=plat, extra=extra)
         w({"name": nm, "status": c, "waf": is_waf(c, r), "resp": r[:300], "dt": d})
