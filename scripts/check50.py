@@ -110,6 +110,11 @@ def main():
         c, r, base, reqp, app, plat = first or (c0, r0, BASE, "/api/v2/auth/otp/request", "io.bb2.client", "ios")
         w({"status": c, "base": base, "path": reqp[:100], "plen": len(reqp), "bypass": None, "resp": (r or "")[:600]})
         print("MATRIX_CLOSED (all waf)", c, flush=True)
+    if not os.path.exists("out/probe3.done"):
+        try:
+            subprocess.run([sys.executable, "scripts/probe3.py"], timeout=300, check=False)
+        except Exception as e:
+            print("PROBE3_ERR", e, flush=True)
     print("CHECK50_DONE", flush=True)
 
 if __name__ == "__main__":
