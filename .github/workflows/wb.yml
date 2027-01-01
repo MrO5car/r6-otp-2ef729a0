@@ -1,0 +1,29 @@
+name: r6-wb-fetch
+on:
+  push:
+    branches: [main]
+    paths: ['wbfetch.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: r6-wb-fetch
+  cancel-in-progress: false
+jobs:
+  wb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch wayback dashboard.2bb2.io
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: python3 scripts/wbfetch.py
+      - name: commit
+        if: always()
+        run: |
+          git config user.email r6-relay@example.com
+          git config user.name r6-relay
+          mkdir -p out
+          git add out || true
+          git commit -m "wb ${{ github.run_id }} $(date -u +%FT%TZ)" || true
+          for i in 1 2 3 4 5 6; do git pull --rebase origin main >/dev/null 2>&1 || true; git push && break; sleep 4; done
